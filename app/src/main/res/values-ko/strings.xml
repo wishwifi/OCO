@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OCO</string>
+    <string name="app_tagline">내 휴대폰에서 움직이는 AI 에이전트</string>
+
+    <!-- 탭 -->
+    <string name="tab_agent">에이전트</string>
+    <string name="tab_memory">기억</string>
+    <string name="tab_prompts">프롬프트</string>
+    <string name="tab_settings">설정</string>
+
+    <!-- 접근성 상태 -->
+    <string name="accessibility_on">접근성 서비스: 켜짐</string>
+    <string name="accessibility_off">접근성 서비스: 꺼짐</string>
+
+    <!-- 토큰 / HUD -->
+    <string name="quota_remaining">오늘 남은 토큰: %1$s / %2$s</string>
+    <string name="quota_resets_in">%1$s 뒤 초기화</string>
+    <string name="quota_reset_time">매일 자정(기기 현지 시간 %1$s)에 초기화</string>
+    <string name="quota_exhausted_badge">오늘 한도 소진</string>
+    <string name="quota_reward_button">광고 보고 +%1$s 충전</string>
+    <string name="quota_reward_limit">오늘 충전 한도 도달 (%1$d/%2$d)</string>
+    <string name="quota_reward_ready">보상형 광고 준비됨</string>
+
+    <!-- 에이전트 화면 -->
+    <string name="stop_button">정지</string>
+    <string name="status_reading">화면을 읽는 중…</string>
+    <string name="status_thinking">생각 중… (%1$d/%2$d단계)</string>
+    <string name="status_waiting_confirm">확인을 기다리는 중…</string>
+    <string name="status_running">작업 중…</string>
+    <string name="chat_input_hint">OCO에게 휴대폰에서 할 일을 말해 주세요…</string>
+    <string name="send">전송</string>
+    <string name="voice">음성</string>
+    <string name="voice_listening">듣는 중… 다시 누르면 멈춰요</string>
+    <string name="voice_unavailable">이 기기에서는 음성 인식을 사용할 수 없어요.</string>
+    <string name="voice_permission_needed">음성 입력에는 마이크 권한이 필요해요.</string>
+    <string name="voice_error">음성 입력 오류: %1$s</string>
+    <string name="welcome_message">안녕하세요, OCO(오코)입니다. 이 휴대폰에서 할 일을 말해 주세요. 단계마다 보여 주고, 위험한 동작은 먼저 확인을 받으며, 정지를 누르면 바로 멈춥니다.</string>
+
+    <!-- 접근성 권한 사전 고지 (플레이 심사 요건) -->
+    <string name="accessibility_card_title">화면 접근 권한이 꺼져 있어요</string>
+    <string name="accessibility_card_body">OCO가 현재 화면을 읽고 탭·입력·스크롤을 대신하려면 접근성 서비스가 필요해요.</string>
+    <string name="accessibility_card_button">사용 범위 안내 및 켜기</string>
+    <string name="accessibility_dialog_title">접근성 서비스 사용 안내</string>
+    <string name="accessibility_dialog_body">"OCO는 안드로이드의 AccessibilityService를 다음 용도로만 사용합니다:\n\n• 화면 읽기 — 지금 화면에 보이는 텍스트, 버튼 이름과 위치를 작업을 실행하는 동안에만 읽습니다.\n• 대신 동작하기 — 탭, 글자 입력, 스크롤, 뒤로 가기, 홈을 수행합니다.\n\nOCO가 하지 않는 것:\n• 백그라운드에서 화면을 수집하거나 읽은 내용을 기록으로 저장하지 않습니다. 화면 내용은 입력하신 명령을 실행하는 데에만 사용합니다.\n• 작업을 실행하면 다음 동작을 정하기 위해 보이는 화면 텍스트가 사용자가 설정한 AI 제공자(예: 본인 API 키를 넣은 Google Gemini)로 전송됩니다. 광고주에게 판매·공유하지 않습니다.\n• OCO는 비밀번호를 절대 입력하지 않습니다. 비밀번호 입력란은 사용자가 직접 입력하도록 넘깁니다.\n• 결제·송금·삭제·메시지 전송·보안 설정 변경은 항상 사용자의 확인을 받습니다.\n\n설정 → 접근성에서 언제든 끌 수 있으며, 다시 켤 때까지 OCO는 작동하지 않습니다.\n\n‘동의하고 설정 열기’를 누르면 위 접근성 서비스 사용에 동의하는 것입니다."</string>
+    <string name="accessibility_dialog_agree">동의하고 설정 열기</string>
+    <string name="accessibility_dialog_decline">거절</string>
+
+    <!-- 보상형 광고 Opt-in 다이얼로그 -->
+    <string name="reward_dialog_title">오늘의 토큰 충전</string>
+    <string name="reward_dialog_body">짧은 광고 1회를 시청하면 오늘 사용할 +%1$s 토큰이 즉시 충전됩니다. 시청하지 않아도 내일 자정에 초기화됩니다.</string>
+    <string name="reward_dialog_footnote">오늘 충전 횟수: %1$d/%2$d · 광고는 자발적으로만 시청하며, 보상은 광고를 끝까지 시청했을 때만 지급됩니다. 토큰은 현금 가치가 없으며 환전할 수 없습니다.</string>
+    <string name="reward_dialog_watch">광고 보고 +%1$s 충전</string>
+    <string name="reward_dialog_later">나중에</string>
+    <string name="reward_granted">오늘 토큰에 +%1$s가 충전됐어요.</string>
+    <string name="reward_not_earned">광고를 끝까지 시청하지 않아 토큰이 지급되지 않았어요.</string>
+    <string name="reward_load_failed">광고를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</string>
+    <string name="reward_loading">광고를 불러오는 중이에요. 잠시 후 다시 시도해 주세요.</string>
+    <string name="reward_limit_reached">오늘은 더 이상 충전할 수 없어요. 자정에 한도가 초기화됩니다.</string>
+    <string name="reward_cooldown">잠시 후 다시 광고를 시청해 주세요.</string>
+
+    <!-- 안전 확인 다이얼로그 -->
+    <string name="confirm_dialog_title">실행 전 확인</string>
+    <string name="confirm_dialog_body">%1$s\n\n%2$s</string>
+    <string name="confirm_dialog_allow">실행</string>
+    <string name="confirm_dialog_deny">취소</string>
+    <string name="risk_money">결제·송금</string>
+    <string name="risk_security">보안 설정 변경</string>
+    <string name="risk_delete">삭제</string>
+    <string name="risk_send">메시지·게시물 전송</string>
+    <string name="risk_change">설정 변경</string>
+
+    <!-- 에이전트 / 시스템 메시지 -->
+    <string name="msg_quota_exhausted">오늘의 무료 토큰을 모두 사용했어요. 짧은 광고를 보고 충전하거나 자정 이후에 다시 이용해 주세요.</string>
+    <string name="msg_no_provider">설정에서 무료 API 키(Gemini, Groq, OpenRouter 또는 OpenAI 호환 서버)를 먼저 입력해 주세요.</string>
+    <string name="msg_llm_error">AI 호출 실패: %1$s</string>
+    <string name="msg_parse_error">AI 응답을 이해하지 못했어요 (%1$s).</string>
+    <string name="msg_no_actions">AI가 이 화면에서 실행할 동작을 내지 않았어요.</string>
+    <string name="msg_max_steps">최대 %1$d단계에 도달해 작업을 멈췄어요.</string>
+    <string name="msg_stopped">■ 작업을 정지했어요.</string>
+    <string name="msg_cancelled">사용자가 취소했어요.</string>
+    <string name="msg_password_handoff">🔒 비밀번호는 직접 입력해 주세요. OCO는 비밀번호를 대신 입력하지 않아요.</string>
+    <string name="msg_accessibility_off">접근성 서비스가 꺼져 있어요. OCO가 화면을 보고 동작하려면 켜 주세요.</string>
+    <string name="msg_no_screen">지금 화면에서 읽을 수 있는 요소가 없어요.</string>
+    <string name="msg_task_started">작업: %1$s</string>
+    <string name="msg_action_done">▸ %1$s — %2$s</string>
+    <string name="msg_action_failed">✗ %1$s 실패</string>
+    <string name="msg_quota_used">이번 작업에서 %1$s 토큰을 사용했어요.</string>
+
+    <!-- 동작 이름 -->
+    <string name="action_tap">탭</string>
+    <string name="action_type">입력</string>
+    <string name="action_scroll">스크롤</string>
+    <string name="action_back">뒤로</string>
+    <string name="action_home">홈</string>
+    <string name="action_open_app">앱 열기</string>
+    <string name="action_wait">대기</string>
+    <string name="action_speak">말하기</string>
+    <string name="action_done">완료</string>
+
+    <!-- 시간 단위 -->
+    <string name="time_minutes">%1$d분</string>
+    <string name="time_hours">%1$d시간</string>
+    <string name="time_hours_minutes">%1$d시간 %2$d분</string>
+
+    <!-- 기억 화면 -->
+    <string name="memory_title">로컬 기억 저장소</string>
+    <string name="memory_subtitle">이 기기에만 저장됩니다 (MEMORY.md와 날짜별 노트).</string>
+    <string name="memory_facts_header">저장된 사실</string>
+    <string name="memory_facts_empty">아직 저장된 내용이 없어요. OCO에게 기억해 달라고 하거나 아래에서 직접 추가해 보세요.</string>
+    <string name="memory_add_hint">기억할 내용을 적어 주세요</string>
+    <string name="memory_add">추가</string>
+    <string name="memory_delete">삭제</string>
+    <string name="memory_notes_header">최근 노트 (오늘·어제)</string>
+    <string name="memory_notes_empty">아직 노트가 없어요.</string>
+    <string name="memory_refresh">새로고침</string>
+    <string name="memory_fact_added">기억에 저장했어요.</string>
+
+    <!-- 프롬프트 라이브러리 -->
+    <string name="prompts_title">프롬프트 라이브러리</string>
+    <string name="prompts_subtitle">프롬프트를 누르면 에이전트 입력창에 채워집니다.</string>
+    <string name="prompts_use">사용</string>
+
+    <!-- 설정 -->
+    <string name="settings_title">설정</string>
+    <string name="settings_provider">AI 제공자 — 본인 무료 API 키 사용(BYOK)</string>
+    <string name="settings_api_key">API 키</string>
+    <string name="settings_api_key_hint">이 기기에만 저장되며, 사용자가 고른 제공자에게만 전송됩니다.</string>
+    <string name="settings_model">모델</string>
+    <string name="settings_base_url">기본 URL</string>
+    <string name="settings_base_url_hint">OpenAI 호환 서버에 사용</string>
+    <string name="settings_save">저장</string>
+    <string name="settings_saved">설정을 저장했어요.</string>
+    <string name="settings_test">연결 테스트</string>
+    <string name="settings_testing">테스트 중…</string>
+    <string name="settings_test_ok">연결 성공 (%1$d ms): %2$s</string>
+    <string name="settings_test_fail">연결 실패: %1$s</string>
+    <string name="settings_tts">응답을 소리 내어 읽기 (TTS)</string>
+    <string name="settings_confirm_all">메시지 전송·설정 변경도 확인받기 (권장)</string>
+    <string name="settings_confirm_note">결제·송금·삭제·보안 설정 변경은 항상 사용자의 확인을 받습니다.</string>
+    <string name="settings_ads_section">광고 및 동의</string>
+    <string name="settings_ads_test_mode">Google 테스트 광고 ID를 사용 중입니다(안전한 기본값).</string>
+    <string name="settings_ads_prod_mode">local properties / 시크릿으로 주입한 광고 ID를 사용 중입니다.</string>
+    <string name="settings_privacy_button">개인정보처리방침 열기</string>
+    <string name="settings_privacy_url">https://wishwifi.com/oco/privacy-policy.html</string>
+    <string name="settings_privacy_options">개인정보 설정</string>
+    <string name="settings_version">OCO v%1$s · 무료 API 키(BYOK) · 유료 서버 없음</string>
+    <string name="settings_local_note">온디바이스 로컬 모델(LiteRT-LM / Gemma)은 확장 지점(LocalModelProvider)입니다. 지금은 무료 클라우드 API 키를 넣어 사용하세요.</string>
+    <string name="local_model_not_connected">온디바이스 모델이 아직 연결되지 않았어요. 지금은 무료 API 키(Gemini, Groq, OpenRouter)를 사용해 주세요.</string>
+
+    <!-- PC 코딩 브릿지 (OpenCode) -->
+    <string name="coding_tab">코딩(PC)</string>
+    <string name="coding_title">PC 코딩 브릿지</string>
+    <string name="coding_subtitle">PC에서 실행 중인 OpenCode 서버에 연결합니다(LAN 또는 Tailscale). Plan 모드는 읽기 전용이고, Build 모드는 사용자가 승인한 뒤에만 코드를 수정합니다.</string>
+    <string name="coding_server_url">OpenCode 서버 URL</string>
+    <string name="coding_server_url_placeholder">http://192.168.0.10:4096</string>
+    <string name="coding_token">Bearer 토큰 (선택)</string>
+    <string name="coding_mode">모드</string>
+    <string name="coding_mode_plan">Plan · 읽기 전용</string>
+    <string name="coding_mode_build">Build · 코드 수정</string>
+    <string name="coding_save">저장</string>
+    <string name="coding_test">연결 테스트</string>
+    <string name="coding_status_idle">연결 안 됨</string>
+    <string name="coding_status_testing">확인 중…</string>
+    <string name="coding_status_ok">연결 성공 · 세션 %1$s개</string>
+    <string name="coding_status_fail">연결 실패: %1$s</string>
+    <string name="coding_spec_section">Kiro 스타일 스펙 워크플로우</string>
+    <string name="coding_spec_hint">requirements.md(또는 bugfix.md) → design.md → tasks.md</string>
+    <string name="coding_spec_feature">기능 스펙</string>
+    <string name="coding_spec_bugfix">버그픽스 스펙</string>
+    <string name="coding_spec_title_hint">스펙 제목 (예: 설정 화면에 다크 모드 추가)</string>
+    <string name="coding_spec_run">스펙 생성</string>
+    <string name="coding_prompt_section">PC 에이전트에게 요청</string>
+    <string name="coding_prompt_hint">코딩 변경을 설명해 주세요…</string>
+    <string name="coding_send">OpenCode로 보내기</string>
+    <string name="coding_approval_title">PC 코드 수정을 승인할까요?</string>
+    <string name="coding_approval_body">유형: %1$s\n모드: %2$s\n요청: %3$s\n\n승인하면 OpenCode 서버로 요청이 전송되며 프로젝트 파일이 수정될 수 있습니다. 마지막 변경은 실행 취소(/undo)로 되돌릴 수 있습니다.</string>
+    <string name="coding_approval_approve">승인하고 전송</string>
+    <string name="coding_approval_reject">거절</string>
+    <string name="coding_rejected">거절했어요. PC로 아무것도 전송하지 않았습니다.</string>
+    <string name="coding_undo">실행 취소(/undo)</string>
+    <string name="coding_abort">중단</string>
+    <string name="coding_new_session">새 세션</string>
+    <string name="coding_busy">OpenCode와 통신 중…</string>
+    <string name="coding_no_server">먼저 OpenCode 서버 URL을 저장해 주세요.</string>
+    <string name="coding_result_header">OpenCode 응답</string>
+    <string name="coding_empty_reply">(빈 응답)</string>
+    <string name="coding_undo_done">실행 취소 요청: %1$s</string>
+    <string name="coding_abort_done">중단: %1$s</string>
+    <string name="coding_session">세션: %1$s</string>
+    <string name="coding_session_none">아직 세션 없음</string>
+    <string name="coding_hooks_title">추천 훅 (Kiro 스타일)</string>
+    <string name="coding_hooks_body">• PreToolUse: 위험 명령 차단 (rm -rf, git push --force, DROP TABLE)\n• 파일 저장 시: 린트/포맷 자동 실행\n• 작업 완료 전: 전체 테스트 스위트 실행</string>
+    <string name="coding_safety_note">안전: Build 요청은 전송 전에 항상 승인 창이 뜹니다. Plan 모드는 코드베이스를 읽기만 합니다.</string>
+    <string name="coding_not_affiliated">OCO는 독립 프로젝트이며 OpenCode, Kiro와 제휴 관계가 없습니다.</string>
+
+    <!-- 안드로이드 설정에 표시되는 접근성 서비스 설명 -->
+    <string name="accessibility_description">OCO는 사용자가 작업을 실행하는 동안에만 이 서비스를 사용해 보이는 화면을 읽고 요청한 탭·입력·스크롤을 수행합니다. 백그라운드에서 화면 내용을 수집하지 않으며 비밀번호를 입력하지 않습니다.</string>
+</resources>

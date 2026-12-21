@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OCO Privacy Policy</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif; max-width: 820px; margin: 0 auto; padding: 24px 18px 64px; line-height: 1.65; }
+  h1 { font-size: 1.8rem; margin-bottom: 4px; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; border-bottom: 1px solid #8884; padding-bottom: 4px; }
+  h3 { font-size: 1.05rem; margin-top: 1.4rem; }
+  .updated { opacity: .75; font-size: .95rem; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  th, td { border: 1px solid #8886; padding: 6px 8px; text-align: left; vertical-align: top; }
+  code { padding: 1px 4px; border-radius: 4px; background: #8882; }
+  hr.lang { margin: 3rem 0 2rem; border: 0; border-top: 2px dashed #8886; }
+  .note { border-left: 4px solid #2563EB; padding: 8px 12px; background: #2563EB11; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<h1>OCO Privacy Policy</h1>
+<p class="updated">App: OCO (Korean: 오코) · Package: <code>com.wishwifi.oco</code> · Effective date: December 22, 2026 · Last updated: December 22, 2026</p>
+
+<p class="note">OCO is a local-first Android AI agent published by <strong>wishwifi</strong>. We do not operate a server for OCO and we do not receive your data. This policy explains what stays on your phone, what is sent to services <em>you</em> configure, and how ads work.</p>
+
+<h2>1. Who we are</h2>
+<p>Data controller / developer: wishwifi (“we”, “us”). Contact: the developer through <a href="https://github.com/wishwifi/OCO/issues">github.com/wishwifi/OCO/issues</a> or <a href="https://wishwifi.com">wishwifi.com</a>.</p>
+
+<h2>2. Summary</h2>
+<table>
+  <tr><th>Data</th><th>Where it is stored</th><th>Who receives it</th></tr>
+  <tr><td>Your prompts / commands</td><td>On your device only (in memory; optionally in your local memory notes)</td><td>The AI provider you configured, when you run a task</td></tr>
+  <tr><td>Screen content read by the accessibility service</td><td>Not stored; processed only while a task is running</td><td>The AI provider you configured, as part of the current task</td></tr>
+  <tr><td>Your AI API key</td><td>Private app storage on your device</td><td>Only the provider you selected</td></tr>
+  <tr><td>Daily token usage</td><td>Private app storage on your device</td><td>Nobody</td></tr>
+  <tr><td>Local memory facts &amp; notes (MEMORY.md, daily notes)</td><td>App-private files on your device</td><td>Nobody (included in prompts sent to your AI provider when you run a task)</td></tr>
+  <tr><td>PC coding bridge settings &amp; requests</td><td>On your device; requests go to your own PC</td><td>The OpenCode server you configured</td></tr>
+  <tr><td>Advertising identifiers</td><td>Collected by Google AdMob SDK</td><td>Google and its ad partners (see section 6)</td></tr>
+</table>
+
+<h2>3. Accessibility service</h2>
+<p>OCO uses Android’s <code>AccessibilityService</code> only to perform the tasks you start. While a task is running, OCO:</p>
+<ul>
+  <li>reads the visible text, labels and positions of elements on the current screen;</li>
+  <li>performs taps, text entry, scrolling, Back and Home on your behalf;</li>
+  <li>sends the visible screen text to the AI provider you configured so it can choose the next step.</li>
+</ul>
+<p>OCO does <strong>not</strong> collect screen content in the background, does not keep a log or recording of what it reads, and does not type passwords (password fields are left for you to fill in). You can switch the service off at any time in Android Settings → Accessibility, and OCO will stop working until you turn it back on.</p>
+
+<h2>4. AI providers you choose (BYOK)</h2>
+<p>OCO does not include an AI model or an OCO server. When you add an API key for Google Gemini, Groq, OpenRouter, an OpenAI-compatible server, or when you connect a PC running OpenCode, your requests and the screen text needed to carry them out are sent directly from your device to that provider under <strong>your own account</strong> and that provider’s own privacy policy and terms. We do not see or store these requests.</p>
+<p>On-device model support (LiteRT-LM / Gemma) is an extension point: if you use a local model, no screen text leaves your device.</p>
+
+<h2>5. Data stored only on your device</h2>
+<ul>
+  <li><strong>Settings:</strong> provider choice, API key, model, server URL/token — app-private SharedPreferences. Uninstalling the app deletes them.</li>
+  <li><strong>Quota ledger:</strong> tokens used today, rewarded top-ups and timestamps — app-private SharedPreferences. Resets daily at local midnight.</li>
+  <li><strong>Local memory:</strong> facts you ask OCO to remember and daily notes you create — app-private files (<code>MEMORY.md</code>, <code>daily/*.md</code>). You can delete individual facts in the Memory tab or delete all data by clearing the app’s storage.</li>
+</ul>
+<p>OCO has no user accounts, no analytics SDKs of our own, and no crash-reporting service of our own.</p>
+
+<h2>6. Advertising (Google AdMob)</h2>
+<p>OCO is free and shows ads through the Google Mobile Ads SDK:</p>
+<ul>
+  <li><strong>Banner ad:</strong> a small banner fixed at the top of the app.</li>
+  <li><strong>Rewarded ads (optional):</strong> shown only if you tap “Watch ad · +10,000” to add bonus tokens to today’s allowance. You are never required to watch an ad: the free daily allowance resets at midnight even if you skip it.</li>
+</ul>
+<p>The AdMob SDK may collect device information such as your advertising ID (AAID), IP address, device model, OS version and approximate location derived from IP, to serve and measure ads and prevent fraud. See Google’s disclosures:</p>
+<ul>
+  <li><a href="https://policies.google.com/privacy">Google Privacy Policy</a></li>
+  <li><a href="https://policies.google.com/technologies/partner-sites">How Google uses information from sites or apps that use our services</a></li>
+  <li><a href="https://support.google.com/admob/answer/6128543">AdMob &amp; GDPR</a></li>
+</ul>
+<p><strong>EEA / UK / Switzerland (GDPR):</strong> before any ad is requested, OCO uses Google’s User Messaging Platform (UMP) SDK to ask for your consent and shows Google’s consent form when required. You can change your choice later via <em>Settings → Privacy options</em> inside OCO. In other regions you can limit ad personalisation in your Android settings (Google → Ads).</p>
+
+<h2>7. Permissions and why they are needed</h2>
+<table>
+  <tr><th>Permission</th><th>Purpose</th></tr>
+  <tr><td>INTERNET, ACCESS_NETWORK_STATE</td><td>Call the AI provider you configured (or your PC’s OpenCode server); load ads</td></tr>
+  <tr><td>RECORD_AUDIO</td><td>Voice input, requested only when you tap the microphone button</td></tr>
+  <tr><td>Accessibility service (user-enabled)</td><td>Read the current screen and perform actions for tasks you start</td></tr>
+  <tr><td>Ad ID (collected by AdMob SDK)</td><td>Serve and measure ads</td></tr>
+</table>
+
+<h2>8. Children</h2>
+<p>OCO is not directed to children under 13 (or the minimum age of digital consent in your country). We do not knowingly collect personal information from children.</p>
+
+<h2>9. Security</h2>
+<p>API keys and settings are stored in app-private storage that other apps cannot read on a standard Android device. Requests to AI providers and your PC use HTTPS / your local network. Please keep your device lock enabled and use a token if you expose an OpenCode server on a shared network.</p>
+
+<h2>10. Your rights and deletion</h2>
+<p>Because we do not hold your data, there is nothing for us to export or delete on your behalf. You can erase everything OCO stores by using <em>Android Settings → Apps → OCO → Storage → Clear storage</em> or by uninstalling the app. For data held by Google, your AI provider, or your PC, please use their own controls.</p>
+
+<h2>11. Changes to this policy</h2>
+<p>We may update this policy when OCO’s features change. The “Last updated” date at the top will show the latest revision; material changes will be noted in the app release notes.</p>
+
+<h2>12. Contact</h2>
+<p>wishwifi — <a href="https://github.com/wishwifi/OCO/issues">github.com/wishwifi/OCO/issues</a> · <a href="https://wishwifi.com">https://wishwifi.com</a></p>
+
+<hr class="lang">
+
+<h1 lang="ko">OCO 개인정보처리방침 (한국어)</h1>
+<p class="updated" lang="ko">앱: OCO(오코) · 패키지: <code>com.wishwifi.oco</code> · 시행일: 2026년 12월 22일</p>
+
+<p lang="ko">OCO는 <strong>wishwifi</strong>가 만든 로컬 우선(local-first) 안드로이드 AI 에이전트입니다. OCO를 위한 별도 서버는 없으며, 개발자가 사용자 데이터를 수집하거나 받지 않습니다.</p>
+
+<ol lang="ko">
+  <li><strong>접근성 서비스:</strong> 사용자가 시작한 작업을 실행하는 동안에만 현재 화면의 텍스트·버튼 이름·위치를 읽고 탭·입력·스크롤·뒤로/홈을 대신 수행합니다. 다음 동작을 정하기 위해 보이는 화면 텍스트가 사용자가 직접 설정한 AI 제공자(예: 본인 API 키를 넣은 Gemini)로 전송됩니다. 백그라운드 수집·화면 기록 저장은 하지 않으며, 비밀번호는 절대 대신 입력하지 않습니다. 설정 → 접근성에서 언제든 끌 수 있습니다.</li>
+  <li><strong>AI 제공자(BYOK):</strong> OCO에는 자체 AI 모델이나 서버가 없습니다. 사용자가 입력한 API 키로 Gemini·Groq·OpenRouter·OpenAI 호환 서버 또는 PC의 OpenCode 서버에 기기에서 직접 요청이 전송되며, 해당 제공자의 약관·개인정보처리방침이 적용됩니다. 개발자는 이 요청을 보지 못합니다.</li>
+  <li><strong>기기에만 저장되는 정보:</strong> 설정(API 키·모델·서버 주소), 일일 토큰 사용량, 로컬 기억(MEMORY.md와 날짜별 노트). 앱 데이터 삭제 또는 앱 제거로 모두 지울 수 있습니다.</li>
+  <li><strong>광고(Google AdMob):</strong> 상단 배너 광고와, 사용자가 ‘광고 보고 충전’을 눌렀을 때만 보여 주는 보상형 광고가 있습니다. AdMob SDK는 광고 제공·측정을 위해 광고 ID, IP 주소, 기기 정보 등을 수집할 수 있습니다. 유럽경제지역(EEA)·영국·스위스 사용자에게는 광고 요청 전에 Google UMP 동의 절차를 거치며, <em>설정 → 개인정보 설정</em>에서 선택을 다시 바꿀 수 있습니다.</li>
+  <li><strong>아동:</strong> OCO는 만 13세 미만 아동을 대상으로 하지 않습니다.</li>
+  <li><strong>문의:</strong> wishwifi · <a href="https://github.com/wishwifi/OCO/issues">github.com/wishwifi/OCO/issues</a></li>
+</ol>
+
+</body>
+</html>

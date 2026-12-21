@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OCO</string>
+    <string name="app_tagline">On-device AI agent for your phone</string>
+
+    <!-- Tabs -->
+    <string name="tab_agent">Agent</string>
+    <string name="tab_memory">Memory</string>
+    <string name="tab_prompts">Prompts</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Accessibility status -->
+    <string name="accessibility_on">Accessibility service: ON</string>
+    <string name="accessibility_off">Accessibility service: OFF</string>
+
+    <!-- Quota / HUD -->
+    <string name="quota_remaining">Tokens left today: %1$s / %2$s</string>
+    <string name="quota_resets_in">Resets in %1$s</string>
+    <string name="quota_reset_time">Daily reset at local midnight (%1$s)</string>
+    <string name="quota_exhausted_badge">Daily limit reached</string>
+    <string name="quota_reward_button">Watch ad · +%1$s</string>
+    <string name="quota_reward_limit">Top-up limit reached (%1$d/%2$d)</string>
+    <string name="quota_reward_ready">Rewarded ad ready</string>
+
+    <!-- Agent screen -->
+    <string name="stop_button">Stop</string>
+    <string name="status_reading">Reading the screen…</string>
+    <string name="status_thinking">Thinking… (step %1$d/%2$d)</string>
+    <string name="status_waiting_confirm">Waiting for your confirmation…</string>
+    <string name="status_running">Working…</string>
+    <string name="chat_input_hint">Tell OCO what to do on your phone…</string>
+    <string name="send">Send</string>
+    <string name="voice">Voice</string>
+    <string name="voice_listening">Listening… tap again to stop</string>
+    <string name="voice_unavailable">Speech recognition isn’t available on this device.</string>
+    <string name="voice_permission_needed">Microphone permission is needed for voice input.</string>
+    <string name="voice_error">Voice input error: %1$s</string>
+    <string name="welcome_message">Hi, I’m OCO (오코). Tell me what you’d like done on this phone. I show each step, ask before anything risky, and stop as soon as you press Stop.</string>
+
+    <!-- Accessibility disclosure dialog (Play policy requirement) -->
+    <string name="accessibility_card_title">Screen access is off</string>
+    <string name="accessibility_card_body">OCO needs the accessibility service to read the current screen and tap, type or scroll for you.</string>
+    <string name="accessibility_card_button">How it works &amp; enable</string>
+    <string name="accessibility_dialog_title">Accessibility service disclosure</string>
+    <string name="accessibility_dialog_body">"OCO uses Android’s AccessibilityService to:\n\n• Read what’s on screen — visible text, button labels and their positions — only while you run a task.\n• Perform actions for you — taps, text entry, scrolling, Back and Home.\n\nWhat OCO does NOT do:\n• It does not collect your screen in the background or keep a log of what it reads. Screen contents are used only to carry out the command you typed.\n• When you run a task, the visible screen text is sent to the AI provider you configured (for example Google Gemini with your own API key) to decide the next step. It is never sold or shared with advertisers.\n• OCO never types passwords: password fields are handed back to you to fill in.\n• Payments, transfers, deletions, message sending and security changes always require your confirmation.\n\nYou can turn this off at any time in Settings → Accessibility, and OCO will stop working until you turn it back on.\n\nBy tapping “Agree &amp; open settings” you consent to this use of the accessibility service."</string>
+    <string name="accessibility_dialog_agree">Agree &amp; open settings</string>
+    <string name="accessibility_dialog_decline">Decline</string>
+
+    <!-- Rewarded ad opt-in dialog -->
+    <string name="reward_dialog_title">Top up today’s tokens</string>
+    <string name="reward_dialog_body">Watch one short ad to add +%1$s tokens to today’s allowance right away. If you don’t watch it, your allowance still resets at midnight.</string>
+    <string name="reward_dialog_footnote">Top-ups today: %1$d/%2$d · Ads are always optional and the bonus is granted only after the ad is watched to the end. Tokens have no cash value and cannot be exchanged for money.</string>
+    <string name="reward_dialog_watch">Watch ad · +%1$s</string>
+    <string name="reward_dialog_later">Not now</string>
+    <string name="reward_granted">Added +%1$s tokens to today’s allowance.</string>
+    <string name="reward_not_earned">No tokens were added because the ad wasn’t watched to the end.</string>
+    <string name="reward_load_failed">Couldn’t load the ad. Please try again in a moment.</string>
+    <string name="reward_loading">The ad is still loading. Please try again shortly.</string>
+    <string name="reward_limit_reached">Today’s top-up limit is reached. Your allowance resets at midnight.</string>
+    <string name="reward_cooldown">Please wait a moment before watching another ad.</string>
+
+    <!-- Safety confirmation dialog -->
+    <string name="confirm_dialog_title">Confirm before OCO acts</string>
+    <string name="confirm_dialog_body">%1$s\n\n%2$s</string>
+    <string name="confirm_dialog_allow">Allow</string>
+    <string name="confirm_dialog_deny">Cancel</string>
+    <string name="risk_money">Payment or transfer</string>
+    <string name="risk_security">Security setting change</string>
+    <string name="risk_delete">Delete</string>
+    <string name="risk_send">Send message or post</string>
+    <string name="risk_change">Change a setting</string>
+
+    <!-- Agent / system messages -->
+    <string name="msg_quota_exhausted">Today’s free tokens are used up. Watch a short ad to top up, or come back after midnight.</string>
+    <string name="msg_no_provider">Open Settings and add your own free API key (Gemini, Groq, OpenRouter or an OpenAI-compatible server) first.</string>
+    <string name="msg_llm_error">AI request failed: %1$s</string>
+    <string name="msg_parse_error">Couldn’t understand the AI response (%1$s).</string>
+    <string name="msg_no_actions">The AI didn’t propose any action for this screen.</string>
+    <string name="msg_max_steps">Stopped after the maximum of %1$d steps.</string>
+    <string name="msg_stopped">■ Task stopped.</string>
+    <string name="msg_cancelled">Cancelled by you.</string>
+    <string name="msg_password_handoff">🔒 Please enter the password yourself. OCO never types passwords for you.</string>
+    <string name="msg_accessibility_off">Accessibility service is off. Turn it on so OCO can see and act on the screen.</string>
+    <string name="msg_no_screen">There’s nothing readable on the current screen.</string>
+    <string name="msg_task_started">Task: %1$s</string>
+    <string name="msg_action_done">▸ %1$s — %2$s</string>
+    <string name="msg_action_failed">✗ %1$s failed</string>
+    <string name="msg_quota_used">This run used %1$s tokens.</string>
+
+    <!-- Action names -->
+    <string name="action_tap">tap</string>
+    <string name="action_type">type</string>
+    <string name="action_scroll">scroll</string>
+    <string name="action_back">back</string>
+    <string name="action_home">home</string>
+    <string name="action_open_app">open app</string>
+    <string name="action_wait">wait</string>
+    <string name="action_speak">speak</string>
+    <string name="action_done">done</string>
+
+    <!-- Time units -->
+    <string name="time_minutes">%1$d min</string>
+    <string name="time_hours">%1$d h</string>
+    <string name="time_hours_minutes">%1$d h %2$d min</string>
+
+    <!-- Memory screen -->
+    <string name="memory_title">Local memory</string>
+    <string name="memory_subtitle">Stored only on this device (MEMORY.md and daily notes).</string>
+    <string name="memory_facts_header">Saved facts</string>
+    <string name="memory_facts_empty">Nothing saved yet. Tell OCO to remember something or add a fact below.</string>
+    <string name="memory_add_hint">Add a fact to remember</string>
+    <string name="memory_add">Add</string>
+    <string name="memory_delete">Delete</string>
+    <string name="memory_notes_header">Recent notes (today &amp; yesterday)</string>
+    <string name="memory_notes_empty">No notes yet.</string>
+    <string name="memory_refresh">Refresh</string>
+    <string name="memory_fact_added">Saved to memory.</string>
+
+    <!-- Prompt library -->
+    <string name="prompts_title">Prompt library</string>
+    <string name="prompts_subtitle">Tap a prompt to load it into the agent box.</string>
+    <string name="prompts_use">Use</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_provider">AI provider — bring your own free API key</string>
+    <string name="settings_api_key">API key</string>
+    <string name="settings_api_key_hint">Stored only on this device and sent only to the provider you choose.</string>
+    <string name="settings_model">Model</string>
+    <string name="settings_base_url">Base URL</string>
+    <string name="settings_base_url_hint">Used for OpenAI-compatible servers</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_saved">Settings saved.</string>
+    <string name="settings_test">Test connection</string>
+    <string name="settings_testing">Testing…</string>
+    <string name="settings_test_ok">Connection OK (%1$d ms): %2$s</string>
+    <string name="settings_test_fail">Connection failed: %1$s</string>
+    <string name="settings_tts">Speak replies out loud (TTS)</string>
+    <string name="settings_confirm_all">Also ask before messages and setting changes (recommended)</string>
+    <string name="settings_confirm_note">Payments, transfers, deletes and security changes always require your confirmation.</string>
+    <string name="settings_ads_section">Ads &amp; consent</string>
+    <string name="settings_ads_test_mode">Using Google test ad IDs (safe default).</string>
+    <string name="settings_ads_prod_mode">Using ad IDs supplied via local properties / secrets.</string>
+    <string name="settings_privacy_button">Open privacy policy</string>
+    <string name="settings_privacy_url">https://wishwifi.com/oco/privacy-policy.html</string>
+    <string name="settings_privacy_options">Privacy options</string>
+    <string name="settings_version">OCO v%1$s · BYOK (free API key) · no paid server</string>
+    <string name="settings_local_note">On-device model (LiteRT-LM / Gemma) is an extension point (LocalModelProvider). Add a free cloud API key to use OCO today.</string>
+    <string name="local_model_not_connected">The on-device model isn’t connected yet. Use a free API key (Gemini, Groq, OpenRouter) for now.</string>
+
+    <!-- PC coding bridge (OpenCode) -->
+    <string name="coding_tab">Coding (PC)</string>
+    <string name="coding_title">PC coding bridge</string>
+    <string name="coding_subtitle">Connect to an OpenCode server on your PC (LAN or Tailscale). Plan mode is read-only; Build mode edits code only after you approve.</string>
+    <string name="coding_server_url">OpenCode server URL</string>
+    <string name="coding_server_url_placeholder">http://192.168.0.10:4096</string>
+    <string name="coding_token">Bearer token (optional)</string>
+    <string name="coding_mode">Mode</string>
+    <string name="coding_mode_plan">Plan · read-only</string>
+    <string name="coding_mode_build">Build · edits code</string>
+    <string name="coding_save">Save</string>
+    <string name="coding_test">Test connection</string>
+    <string name="coding_status_idle">Not connected</string>
+    <string name="coding_status_testing">Checking…</string>
+    <string name="coding_status_ok">Connected · %1$s sessions</string>
+    <string name="coding_status_fail">Connection failed: %1$s</string>
+    <string name="coding_spec_section">Kiro-style spec workflow</string>
+    <string name="coding_spec_hint">requirements.md (or bugfix.md) → design.md → tasks.md</string>
+    <string name="coding_spec_feature">Feature spec</string>
+    <string name="coding_spec_bugfix">Bugfix spec</string>
+    <string name="coding_spec_title_hint">Spec title (e.g. Add dark mode to the settings screen)</string>
+    <string name="coding_spec_run">Generate spec</string>
+    <string name="coding_prompt_section">Ask the PC agent</string>
+    <string name="coding_prompt_hint">Describe the coding change…</string>
+    <string name="coding_send">Send to OpenCode</string>
+    <string name="coding_approval_title">Approve code change on your PC?</string>
+    <string name="coding_approval_body">Type: %1$s\nMode: %2$s\nRequest: %3$s\n\nOCO will send this to your OpenCode server, which may edit files in your project. You can revert the last change with Undo (/undo).</string>
+    <string name="coding_approval_approve">Approve &amp; send</string>
+    <string name="coding_approval_reject">Reject</string>
+    <string name="coding_rejected">Rejected. Nothing was sent to the PC.</string>
+    <string name="coding_undo">Undo (/undo)</string>
+    <string name="coding_abort">Abort</string>
+    <string name="coding_new_session">New session</string>
+    <string name="coding_busy">Talking to OpenCode…</string>
+    <string name="coding_no_server">Save the OpenCode server URL first.</string>
+    <string name="coding_result_header">Reply from OpenCode</string>
+    <string name="coding_empty_reply">(empty reply)</string>
+    <string name="coding_undo_done">Undo requested: %1$s</string>
+    <string name="coding_abort_done">Abort: %1$s</string>
+    <string name="coding_session">Session: %1$s</string>
+    <string name="coding_session_none">no session yet</string>
+    <string name="coding_hooks_title">Recommended hooks (Kiro-style)</string>
+    <string name="coding_hooks_body">• PreToolUse: block dangerous commands (rm -rf, git push --force, DROP TABLE)\n• On file save: run lint / format automatically\n• Before task complete: run the full test suite</string>
+    <string name="coding_safety_note">Safety: every Build request is shown for approval before anything is sent. Plan mode only reads your codebase.</string>
+    <string name="coding_not_affiliated">OCO is independent and not affiliated with OpenCode or Kiro.</string>
+
+    <!-- Accessibility service description (shown in Android settings) -->
+    <string name="accessibility_description">OCO uses this service only while you run a task: it reads the visible screen and performs taps, typing and scrolling you asked for. It never collects screen content in the background and never types passwords.</string>
+</resources>
