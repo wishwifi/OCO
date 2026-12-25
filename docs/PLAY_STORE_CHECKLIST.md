@@ -98,8 +98,13 @@ Instead, this repo ships two Gradle product flavors (`app/build.gradle.kts`,
       `OcoAccessibilityService` at all (removed via manifest merge), so there is nothing to
       declare under *App content → Accessibility API* and no automation-policy risk. Voice
       input, memory, the prompt library, ads and the PC coding bridge (OpenCode) all work in
-      this build; only screen reading/tapping/typing/scrolling is absent, and the app tells
-      the user so (`msg_automation_unavailable_play`).
+      this build, along with **quick actions through official Android intents** (app open, alarm,
+      timer, dialer pre-fill, SMS/e-mail drafts, maps, calendar draft), **backup-key API
+      failover**, **persistent on-device chat history**, and **official local-government AI
+      search hand-off** (open official site + copy question). Only screen
+      reading/tapping/typing/scrolling is absent; the app explains what does work
+      (`msg_automation_unavailable_play`) and never points users to an external APK/GitHub page
+      from inside the Play build.
 - [ ] Build **`fullRelease`** for the complete screen-agent (same as OpenPhoneUse's
       approach) and distribute it **outside Play only** — GitHub Releases / direct APK
       download, linked from the README. Do not upload `full` to Play.

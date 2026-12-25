@@ -81,7 +81,7 @@
     <string name="msg_cancelled">Cancelled by you.</string>
     <string name="msg_password_handoff">🔒 Please enter the password yourself. OCO never types passwords for you.</string>
     <string name="msg_accessibility_off">Accessibility service is off. Turn it on so OCO can see and act on the screen.</string>
-    <string name="msg_automation_unavailable_play">This Play version of OCO doesn\'t read or control the screen — that part isn\'t included here. Voice, memory and the PC coding bridge still work. See the OCO GitHub page for the full agent build.</string>
+    <string name="msg_automation_unavailable_play">This version of OCO doesn’t read or control the screen. Voice input, local memory, the PC coding bridge (OpenCode), quick actions and official local-government AI search guidance all work normally. Try: “Set an alarm for 7:00”, “Find Gangnam Station on Maps”, “Draft a text to Mom”, “Open YouTube”, or ask about a city service such as “Suwon city civil complaint”.</string>
     <string name="msg_no_screen">There’s nothing readable on the current screen.</string>
     <string name="msg_task_started">Task: %1$s</string>
     <string name="msg_action_done">▸ %1$s — %2$s</string>
@@ -103,6 +103,7 @@
     <string name="time_minutes">%1$d min</string>
     <string name="time_hours">%1$d h</string>
     <string name="time_hours_minutes">%1$d h %2$d min</string>
+    <string name="time_seconds">%1$d s</string>
 
     <!-- Memory screen -->
     <string name="memory_title">Local memory</string>
@@ -197,4 +198,50 @@
 
     <!-- Accessibility service description (shown in Android settings) -->
     <string name="accessibility_description">OCO uses this service only while you run a task: it reads the visible screen and performs taps, typing and scrolling you asked for. It never collects screen content in the background and never types passwords.</string>
+
+    <!-- Quick actions: official Android intents (app open / alarm / timer / dialer / SMS & email draft / maps / calendar) -->
+    <string name="quick_done">▸ %1$s</string>
+    <string name="quick_failed">Couldn’t open the system app for: %1$s. Check that the app is installed.</string>
+    <string name="quick_confirm_hint">This is a system screen OCO pre-filled for you — review it and confirm there yourself.</string>
+    <string name="quick_summary_open_app">Opened %1$s</string>
+    <string name="quick_summary_alarm">Opened an alarm for %1$s in the clock app</string>
+    <string name="quick_summary_timer">Opened a %1$s timer in the clock app</string>
+    <string name="quick_summary_dial">Opened the dialer with %1$s — press the call button yourself</string>
+    <string name="quick_summary_sms">Opened an SMS draft%1$s</string>
+    <string name="quick_summary_email">Opened an email draft%1$s</string>
+    <string name="quick_summary_map">Opened %1$s on the map</string>
+    <string name="quick_summary_calendar">Opened a calendar draft: %1$s</string>
+
+    <!-- Automatic API failover + which model answered -->
+    <string name="served_by_label">Answered by %1$s</string>
+    <string name="msg_failover_used">↪ %1$s answered instead (%2$s was rate-limited or unavailable).</string>
+    <string name="msg_llm_rate_limited">The AI provider’s free limit was reached (%1$s). Wait a moment and try again, or add a backup API key (Groq / OpenRouter) under Settings → Backup API keys so OCO switches automatically.</string>
+
+    <!-- Persistent on-device chat history -->
+    <string name="chat_new">New chat</string>
+    <string name="chat_clear">Delete chat history</string>
+    <string name="chat_clear_title">Delete chat history?</string>
+    <string name="chat_clear_body">This removes the saved conversations from this device. This can’t be undone.</string>
+    <string name="chat_clear_confirm">Delete</string>
+    <string name="chat_clear_cancel">Cancel</string>
+    <string name="chat_new_done">Started a new conversation. The previous one was archived on this device.</string>
+    <string name="chat_cleared">All chat history on this device was deleted.</string>
+
+    <!-- Local-government AI search hand-off (official site only — no API calls or scraping) -->
+    <string name="gov_handoff_message">%1$s offers an official AI search: %2$s. Open the official site and paste your question there. OCO never calls or bypasses the city’s internal API.</string>
+    <string name="gov_open_site">Open official site</string>
+    <string name="gov_open_homepage">Open homepage</string>
+    <string name="gov_copy_question">Copy question</string>
+    <string name="gov_dismiss">Dismiss</string>
+    <string name="gov_question_label">Question to paste: %1$s</string>
+    <string name="gov_disclaimer">Official pages only · confirm the answer on the city’s site</string>
+    <string name="gov_copied">Question copied. Paste it into the official page.</string>
+    <string name="gov_open_failed">Couldn’t open the link or the clipboard.</string>
+
+    <!-- Settings: backup API keys -->
+    <string name="settings_fallback_section">Backup API keys — automatic failover</string>
+    <string name="settings_fallback_note">Optional. When the main provider hits its free limit (429), returns a temporary server error, or times out, OCO automatically retries with the next key below. With only one key, you get a clear error message instead.</string>
+    <string name="settings_fallback_groq_key">Groq API key (backup)</string>
+    <string name="settings_fallback_openrouter_key">OpenRouter API key (backup)</string>
+    <string name="settings_fallback_model">Model (optional)</string>
 </resources>

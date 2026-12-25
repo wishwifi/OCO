@@ -81,7 +81,7 @@
     <string name="msg_cancelled">사용자가 취소했어요.</string>
     <string name="msg_password_handoff">🔒 비밀번호는 직접 입력해 주세요. OCO는 비밀번호를 대신 입력하지 않아요.</string>
     <string name="msg_accessibility_off">접근성 서비스가 꺼져 있어요. OCO가 화면을 보고 동작하려면 켜 주세요.</string>
-    <string name="msg_automation_unavailable_play">이 플레이 스토어 버전의 OCO는 화면을 읽거나 조작하는 기능이 빠져 있어요. 음성, 기억, PC 코딩 연동은 그대로 써 보세요. 화면 자동 조작 기능은 OCO GitHub 페이지의 전체 버전(APK)에서 쓸 수 있어요.</string>
+    <string name="msg_automation_unavailable_play">이 버전의 OCO는 화면을 읽거나 조작하지 않아요. 대신 음성 입력, 로컬 기억, PC 코딩 연동(OpenCode), 빠른 실행(앱 열기·알람·타이머·문자 초안·지도·캘린더), 지자체 공식 AI 검색 안내는 정상적으로 동작해요. 예: "알람 7시 맞춰줘", "구글 지도에서 강남역 찾아줘", "엄마에게 문자 초안", "유튜브 열어줘", "수원시 민원 어떻게 신청해?"</string>
     <string name="msg_no_screen">지금 화면에서 읽을 수 있는 요소가 없어요.</string>
     <string name="msg_task_started">작업: %1$s</string>
     <string name="msg_action_done">▸ %1$s — %2$s</string>
@@ -103,6 +103,7 @@
     <string name="time_minutes">%1$d분</string>
     <string name="time_hours">%1$d시간</string>
     <string name="time_hours_minutes">%1$d시간 %2$d분</string>
+    <string name="time_seconds">%1$d초</string>
 
     <!-- 기억 화면 -->
     <string name="memory_title">로컬 기억 저장소</string>
@@ -197,4 +198,50 @@
 
     <!-- 안드로이드 설정에 표시되는 접근성 서비스 설명 -->
     <string name="accessibility_description">OCO는 사용자가 작업을 실행하는 동안에만 이 서비스를 사용해 보이는 화면을 읽고 요청한 탭·입력·스크롤을 수행합니다. 백그라운드에서 화면 내용을 수집하지 않으며 비밀번호를 입력하지 않습니다.</string>
+
+    <!-- 빠른 실행: 공식 안드로이드 Intent (앱 열기 / 알람 / 타이머 / 다이얼 / 문자·이메일 초안 / 지도 / 캘린더) -->
+    <string name="quick_done">▸ %1$s</string>
+    <string name="quick_failed">시스템 앱을 열지 못했어요: %1$s. 앱이 설치되어 있는지 확인해 주세요.</string>
+    <string name="quick_confirm_hint">OCO가 미리 채워 둔 시스템 화면이에요. 내용을 확인하고 거기서 직접 눌러 주세요.</string>
+    <string name="quick_summary_open_app">%1$s 앱을 열었어요</string>
+    <string name="quick_summary_alarm">시계 앱에서 알람 %1$s을 열었어요</string>
+    <string name="quick_summary_timer">시계 앱에서 타이머 %1$s을 열었어요</string>
+    <string name="quick_summary_dial">다이얼러에 %1$s을 채워 열었어요 — 통화 버튼은 직접 눌러 주세요</string>
+    <string name="quick_summary_sms">문자 초안을 열었어요%1$s</string>
+    <string name="quick_summary_email">이메일 초안을 열었어요%1$s</string>
+    <string name="quick_summary_map">지도에서 %1$s을 열었어요</string>
+    <string name="quick_summary_calendar">캘린더 일정 초안을 열었어요: %1$s</string>
+
+    <!-- 무료 API 자동 폴백 + 응답 모델 표시 -->
+    <string name="served_by_label">응답 모델: %1$s</string>
+    <string name="msg_failover_used">↪ %2$s가 한도 초과·일시 오류여서 %1$s가 대신 응답했어요.</string>
+    <string name="msg_llm_rate_limited">AI 제공자의 무료 한도에 도달했어요 (%1$s). 잠시 후 다시 시도하거나, 설정 → 보조 API 키에서 Groq·OpenRouter 키를 넣으면 자동으로 넘어가요.</string>
+
+    <!-- 기기 내부 대화 기록 영구 저장 -->
+    <string name="chat_new">새 대화</string>
+    <string name="chat_clear">대화 지우기</string>
+    <string name="chat_clear_title">대화 기록을 지울까요?</string>
+    <string name="chat_clear_body">이 기기에 저장된 대화 기록이 모두 삭제되며 되돌릴 수 없어요.</string>
+    <string name="chat_clear_confirm">지우기</string>
+    <string name="chat_clear_cancel">취소</string>
+    <string name="chat_new_done">새 대화를 시작했어요. 이전 대화는 이 기기에 보관했어요.</string>
+    <string name="chat_cleared">이 기기에 저장된 대화 기록을 모두 지웠어요.</string>
+
+    <!-- 지자체 AI 검색 핸드오프 (공식 사이트만 — 내부 API 호출·우회 없음) -->
+    <string name="gov_handoff_message">%1$s 공식 AI 검색(%2$s)으로 안내할게요. 공식 사이트를 열고 질문을 붙여넣어 직접 물어보세요. OCO는 지자체 내부 API를 호출하거나 우회하지 않아요.</string>
+    <string name="gov_open_site">공식 사이트 열기</string>
+    <string name="gov_open_homepage">홈페이지 열기</string>
+    <string name="gov_copy_question">질문 복사</string>
+    <string name="gov_dismiss">닫기</string>
+    <string name="gov_question_label">붙여넣을 질문: %1$s</string>
+    <string name="gov_disclaimer">공식 페이지만 엽니다 · 답변은 해당 지자체 사이트에서 확인하세요</string>
+    <string name="gov_copied">질문을 복사했어요. 공식 페이지에 붙여넣어 주세요.</string>
+    <string name="gov_open_failed">링크를 열지 못했어요.</string>
+
+    <!-- 설정: 보조 API 키 -->
+    <string name="settings_fallback_section">보조 API 키 — 자동 폴백</string>
+    <string name="settings_fallback_note">선택 사항. 기본 제공자가 무료 한도(429)나 일시적 서버 오류·시간 초과를 내면 아래 다음 키로 자동으로 다시 시도해요. 키가 1개뿐이면 친절한 오류 안내만 보여 줘요.</string>
+    <string name="settings_fallback_groq_key">Groq API 키 (보조)</string>
+    <string name="settings_fallback_openrouter_key">OpenRouter API 키 (보조)</string>
+    <string name="settings_fallback_model">모델 (선택)</string>
 </resources>
