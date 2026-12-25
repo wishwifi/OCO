@@ -47,11 +47,18 @@ fun SettingsScreen(vm: AgentViewModel) {
     val context = LocalContext.current
     val activity = context as? Activity
     val saved = remember { vm.settings.provider() }
+    val savedFallbacks = remember { vm.settings.fallbacks() }
+    val savedGroq = savedFallbacks.firstOrNull { it.kind == ProviderKind.GROQ }
+    val savedOpenRouter = savedFallbacks.firstOrNull { it.kind == ProviderKind.OPENROUTER }
 
     var kind by remember { mutableStateOf(saved.kind) }
     var apiKey by remember { mutableStateOf(saved.apiKey) }
     var model by remember { mutableStateOf(saved.model) }
     var baseUrl by remember { mutableStateOf(saved.baseUrl) }
+    var groqKey by remember { mutableStateOf(savedGroq?.apiKey ?: "") }
+    var groqModel by remember { mutableStateOf(savedGroq?.model ?: "") }
+    var openRouterKey by remember { mutableStateOf(savedOpenRouter?.apiKey ?: "") }
+    var openRouterModel by remember { mutableStateOf(savedOpenRouter?.model ?: "") }
     var ttsEnabled by remember { mutableStateOf(vm.settings.ttsEnabled) }
     var confirmAll by remember { mutableStateOf(vm.settings.confirmSensitive) }
     val testResult by vm.testResult.collectAsStateWithLifecycle()
@@ -165,6 +172,61 @@ fun SettingsScreen(vm: AgentViewModel) {
             Button(onClick = { vm.saveProvider(ProviderSettings(kind, "", "", "")) }) {
                 Text(stringResource(R.string.settings_save))
             }
+        }
+
+        // Backup free API keys — automatic failover on 429 / 5xx / timeout (LlmFallback).
+        Spacer(Modifier.height(16.dp))
+        Text(
+            stringResource(R.string.settings_fallback_section),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Text(
+            stringResource(R.string.settings_fallback_note),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(6.dp))
+        OutlinedTextField(
+            value = groqKey,
+            onValueChange = { groqKey = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.settings_fallback_groq_key)) },
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+        )
+        Spacer(Modifier.height(6.dp))
+        OutlinedTextField(
+            value = groqModel,
+            onValueChange = { groqModel = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.settings_fallback_model)) },
+            placeholder = { Text(ProviderKind.GROQ.defaultModel) },
+            singleLine = true,
+        )
+        Spacer(Modifier.height(6.dp))
+        OutlinedTextField(
+            value = openRouterKey,
+            onValueChange = { openRouterKey = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.settings_fallback_openrouter_key)) },
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+        )
+        Spacer(Modifier.height(6.dp))
+        OutlinedTextField(
+            value = openRouterModel,
+            onValueChange = { openRouterModel = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.settings_fallback_model)) },
+            placeholder = { Text(ProviderKind.OPENROUTER.defaultModel) },
+            singleLine = true,
+        )
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = {
+            vm.saveFallbacks(groqKey, groqModel, openRouterKey, openRouterModel)
+        }) {
+            Text(stringResource(R.string.settings_save))
         }
 
         Spacer(Modifier.height(16.dp))

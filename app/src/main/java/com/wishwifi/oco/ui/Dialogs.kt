@@ -136,6 +136,25 @@ fun CodingApprovalDialog(
     )
 }
 
+/** Confirmation before “대화 지우기” deletes the saved chat history on this device. */
+@Composable
+fun ClearConversationDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.chat_clear_title)) },
+        text = { Text(stringResource(R.string.chat_clear_body)) },
+        confirmButton = {
+            Button(onClick = onConfirm) { Text(stringResource(R.string.chat_clear_confirm)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.chat_clear_cancel)) }
+        },
+    )
+}
+
 /**
  * Accessibility service disclosure — shown BEFORE the user is sent to system accessibility
  * settings (Google Play policy for AccessibilityService usage).

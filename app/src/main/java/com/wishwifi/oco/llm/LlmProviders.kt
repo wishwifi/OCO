@@ -71,7 +71,11 @@ class HttpLlmProvider(
                 client.newCall(request).execute().use { response ->
                     val text = response.body?.string().orEmpty()
                     if (!response.isSuccessful) {
-                        throw IllegalStateException("${kind.displayName} HTTP ${response.code}: ${LlmPayloads.extractErrorMessage(text)}")
+                        throw LlmHttpException(
+                            provider = kind,
+                            statusCode = response.code,
+                            message = "${kind.displayName} HTTP ${response.code}: ${LlmPayloads.extractErrorMessage(text)}",
+                        )
                     }
                     val fallback = "$systemPrompt\n$userMessage"
                     if (kind == ProviderKind.GEMINI) {
@@ -123,5 +127,22 @@ object LlmProviderFactory {
             baseUrl = settings.effectiveBaseUrl,
             client = client,
         )
+    }
+
+    /**
+     * Builds the automatic-failover chain: primary provider first, then any backup API keys the
+     * user saved (Groq → OpenRouter). Returns null when no provider has a key at all.
+     */
+    fun createChain(
+        primary: ProviderSettings,
+        backups: List<ProviderSettings>,
+        client: OkHttpClient = LlmClient.client,
+    ): LlmProvider? {
+        val candidates = LlmFallbackPlan.ordered(primary, backups).mapNotNull { settings ->
+            val provider = create(settings, client) ?: return@mapNotNull null
+            LlmCandidate(settings = settings, provider = provider, label = LlmFallbackPlan.label(settings))
+        }
+        if (candidates.isEmpty()) return null
+        return FallbackLlmProvider(candidates.first().settings.kind, candidates)
     }
 }

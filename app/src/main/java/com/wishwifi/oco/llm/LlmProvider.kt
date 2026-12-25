@@ -28,6 +28,10 @@ data class LlmResponse(
     val text: String,
     val inputTokens: Int,
     val outputTokens: Int,
+    /** Which provider/model actually answered (e.g. "Groq · llama-3.3-70b-versatile"), when known. */
+    val servedBy: String? = null,
+    /** Providers that failed with a retryable error (429 / 5xx / timeout) before this answer. */
+    val failedOverFrom: List<String> = emptyList(),
 ) {
     val totalTokens: Int get() = inputTokens + outputTokens
 }

@@ -2,10 +2,15 @@ package com.wishwifi.oco.ui
 
 import android.app.Activity
 import android.app.Application
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.wishwifi.oco.BuildConfig
 import com.wishwifi.oco.MainActivity
 import com.wishwifi.oco.R
 import com.wishwifi.oco.ads.ConsentManager
@@ -18,6 +23,8 @@ import com.wishwifi.oco.core.coding.OpenCodeConfig
 import com.wishwifi.oco.core.coding.SpecKind
 import com.wishwifi.oco.core.ActionType
 import com.wishwifi.oco.core.AgentAction
+import com.wishwifi.oco.core.LocalGovHandoff
+import com.wishwifi.oco.core.LocalGovMatch
 import com.wishwifi.oco.core.MemoryFormat
 import com.wishwifi.oco.core.PlanParser
 import com.wishwifi.oco.core.QuotaCore
@@ -30,13 +37,18 @@ import com.wishwifi.oco.core.SafetyCore
 import com.wishwifi.oco.core.SafetyDecision
 import com.wishwifi.oco.core.ScreenNode
 import com.wishwifi.oco.core.ScreenSummary
+import com.wishwifi.oco.core.quick.QuickIntent
+import com.wishwifi.oco.core.quick.QuickIntentParser
+import com.wishwifi.oco.data.ConversationStore
 import com.wishwifi.oco.data.DailyQuotaManager
 import com.wishwifi.oco.data.MemoryStore
 import com.wishwifi.oco.data.SettingsStore
+import com.wishwifi.oco.llm.LlmFailoverPolicy
 import com.wishwifi.oco.llm.LlmProvider
 import com.wishwifi.oco.llm.LlmProviderFactory
 import com.wishwifi.oco.llm.ProviderKind
 import com.wishwifi.oco.llm.ProviderSettings
+import com.wishwifi.oco.quick.QuickIntentExecutor
 import com.wishwifi.oco.service.AccessibilityUtil
 import com.wishwifi.oco.service.OcoAccessibilityService
 import com.wishwifi.oco.voice.SpeechInput
@@ -54,6 +66,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 enum class ChatRole { USER, AGENT, SYSTEM }
 
@@ -68,6 +81,10 @@ data class OcoUiState(
     val pendingConfirmation: PendingConfirmation? = null,
     val showRewardDialog: Boolean = false,
     val notice: String? = null,
+    /** Small label under the chat: which provider/model answered the last AI request. */
+    val servedBy: String? = null,
+    /** Local-government AI search hand-off card for the current question (official site only). */
+    val handoff: LocalGovMatch? = null,
 )
 
 /**
@@ -79,6 +96,8 @@ class AgentViewModel(app: Application) : AndroidViewModel(app) {
     val quota = DailyQuotaManager(app)
     val settings = SettingsStore(app)
     private val memoryStore = MemoryStore(app)
+    private val chatStore = ConversationStore(app)
+    private val quickExecutor = QuickIntentExecutor(app)
     private val tts = TtsEngine(app)
     val speech = SpeechInput(app)
     val rewardedAds = RewardedAdManager(app)
@@ -111,8 +130,15 @@ class AgentViewModel(app: Application) : AndroidViewModel(app) {
     private var messageId = 0L
 
     init {
+        // Restore the previous conversation from the on-device chat log (files/chats/).
+        val restored = chatStore.load().mapNotNull { stored ->
+            val role = runCatching { ChatRole.valueOf(stored.role) }.getOrNull() ?: return@mapNotNull null
+            ChatMessage(nextId(), role, stored.text)
+        }
         _ui.value = OcoUiState(
-            messages = listOf(ChatMessage(nextId(), ChatRole.AGENT, str(R.string.welcome_message))),
+            messages = restored.ifEmpty {
+                listOf(ChatMessage(nextId(), ChatRole.AGENT, str(R.string.welcome_message)))
+            },
         )
         refreshAccessibility()
         refreshMemory()
@@ -133,7 +159,117 @@ class AgentViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun addMessage(role: ChatRole, text: String) {
         if (text.isBlank()) return
-        _ui.update { it.copy(messages = (it.messages + ChatMessage(nextId(), role, text)).takeLast(200)) }
+        _ui.update { it.copy(messages = (it.messages + ChatMessage(nextId(), role, text)).takeLast(MAX_MESSAGES)) }
+        // Persist to the on-device chat log (secrets are masked by ConversationFormat).
+        runCatching { chatStore.append(role.name, text) }
+    }
+
+    /** "새 대화": archives the current chat and starts a fresh one. */
+    fun newConversation() {
+        if (_ui.value.running) return
+        runCatching { chatStore.newConversation() }
+        resetConversation(str(R.string.chat_new_done))
+    }
+
+    /** "대화 지우기": deletes every saved chat message from this device. */
+    fun clearConversation() {
+        if (_ui.value.running) return
+        runCatching { chatStore.clearAll() }
+        resetConversation(str(R.string.chat_cleared))
+    }
+
+    private fun resetConversation(notice: String) {
+        messageId = 0
+        _ui.update {
+            it.copy(
+                messages = listOf(ChatMessage(nextId(), ChatRole.AGENT, str(R.string.welcome_message))),
+                handoff = null,
+                servedBy = null,
+            )
+        }
+        showNotice(notice)
+    }
+
+    // ------------------------------------------------------------------ local government AI search hand-off
+
+    fun dismissHandoff() {
+        _ui.update { it.copy(handoff = null) }
+    }
+
+    /** Opens the official city page in the browser — OCO never calls the city's internal API. */
+    fun openHandoffSite(url: String) {
+        val app = getApplication<Application>()
+        try {
+            app.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        } catch (_: Throwable) {
+            showNotice(str(R.string.gov_open_failed))
+        }
+    }
+
+    /** Copies the user's question so they can paste it into the official AI search page. */
+    fun copyHandoffQuestion() {
+        val match = _ui.value.handoff ?: return
+        val app = getApplication<Application>()
+        val clipboard = app.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+        if (clipboard == null) {
+            showNotice(str(R.string.gov_open_failed))
+            return
+        }
+        clipboard.setPrimaryClip(
+            ClipData.newPlainText("OCO question", LocalGovHandoff.copyText(match.question)),
+        )
+        showNotice(str(R.string.gov_copied))
+    }
+
+    // ------------------------------------------------------------------ quick intents (official Android intents)
+
+    private fun executeQuickIntent(intent: QuickIntent) {
+        when (val outcome = quickExecutor.execute(intent)) {
+            is QuickIntentExecutor.Outcome.Launched -> {
+                val summary = quickSummary(intent, outcome.packageLabel)
+                addMessage(ChatRole.AGENT, str(R.string.quick_done, summary))
+                val needsConfirm = intent is QuickIntent.SetAlarm || intent is QuickIntent.SetTimer ||
+                    intent is QuickIntent.Dial || intent is QuickIntent.SmsDraft ||
+                    intent is QuickIntent.EmailDraft || intent is QuickIntent.CalendarEvent
+                if (needsConfirm) addMessage(ChatRole.SYSTEM, str(R.string.quick_confirm_hint))
+            }
+            is QuickIntentExecutor.Outcome.Failed -> {
+                addMessage(ChatRole.SYSTEM, str(R.string.quick_failed, quickSummary(intent, null)))
+            }
+        }
+    }
+
+    private fun quickSummary(intent: QuickIntent, packageLabel: String? = null): String = when (intent) {
+        is QuickIntent.OpenApp -> str(R.string.quick_summary_open_app, packageLabel ?: intent.appName)
+        is QuickIntent.SetAlarm -> str(
+            R.string.quick_summary_alarm,
+            String.format(Locale.US, "%02d:%02d", intent.hour, intent.minute),
+        )
+        is QuickIntent.SetTimer -> str(R.string.quick_summary_timer, formatDurationShort(intent.seconds))
+        is QuickIntent.Dial -> str(R.string.quick_summary_dial, intent.number)
+        is QuickIntent.SmsDraft -> str(
+            R.string.quick_summary_sms,
+            intent.recipient?.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(),
+        )
+        is QuickIntent.EmailDraft -> str(
+            R.string.quick_summary_email,
+            intent.to?.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(),
+        )
+        is QuickIntent.MapSearch -> str(R.string.quick_summary_map, intent.query)
+        is QuickIntent.CalendarEvent -> str(R.string.quick_summary_calendar, intent.title)
+    }
+
+    private fun formatDurationShort(seconds: Int): String {
+        val h = seconds / 3600
+        val m = (seconds % 3600) / 60
+        val s = seconds % 60
+        return buildString {
+            if (h > 0) append(str(R.string.time_hours, h))
+            if (m > 0) append(if (isNotEmpty()) " " else "").append(str(R.string.time_minutes, m))
+            if (s > 0 || isEmpty()) append(if (isNotEmpty()) " " else "").append(str(R.string.time_seconds, s))
+        }
     }
 
     fun showNotice(text: String) {
@@ -221,15 +357,46 @@ class AgentViewModel(app: Application) : AndroidViewModel(app) {
     fun sendCommand(raw: String) {
         val command = raw.trim()
         if (command.isEmpty() || _ui.value.running) return
+        _ui.update { it.copy(handoff = null) }
         addMessage(ChatRole.USER, command)
+
+        // 1) Quick actions through official Android intents (app open / alarm / timer / dialer /
+        //    SMS·email draft / maps / calendar). Works in both flavors and costs no tokens.
+        val quick = QuickIntentParser.parse(command)
+        if (quick != null) {
+            executeQuickIntent(quick)
+            return
+        }
+
+        // 2) Local-government AI search: hand off to the official site (open + copy question).
+        //    Never calls or scrapes the city's API.
+        val govMatch = LocalGovHandoff.find(command)
+        if (govMatch != null) {
+            _ui.update { it.copy(handoff = govMatch) }
+            addMessage(
+                ChatRole.AGENT,
+                str(R.string.gov_handoff_message, govMatch.entry.city, govMatch.entry.aiServiceName),
+            )
+            return
+        }
+
         if (quota.state.value.isExhausted) {
             addMessage(ChatRole.SYSTEM, str(R.string.msg_quota_exhausted))
             _ui.update { it.copy(showRewardDialog = true) }
             return
         }
-        val provider = LlmProviderFactory.create(settings.provider())
+        // Primary provider + any backup keys the user saved (auto-failover on 429 / 5xx / timeout).
+        val provider = LlmProviderFactory.createChain(settings.provider(), settings.fallbacks())
         if (provider == null) {
             addMessage(ChatRole.SYSTEM, str(R.string.msg_no_provider))
+            return
+        }
+        if (!BuildConfig.ACCESSIBILITY_AUTOMATION_ENABLED) {
+            // "play" flavor: the accessibility service is not declared in this build (see
+            // app/src/play/AndroidManifest.xml). Quick actions, voice, memory, PC coding and the
+            // local-government hand-off above all work; anything else gets a clear, positive
+            // explanation of what this build can do instead of a silent no-op.
+            addMessage(ChatRole.SYSTEM, str(R.string.msg_automation_unavailable_play))
             return
         }
         runJob = viewModelScope.launch { runAgent(command, provider) }
@@ -310,8 +477,26 @@ class AgentViewModel(app: Application) : AndroidViewModel(app) {
                     AgentPrompt.userMessage(command, screenText, history),
                 ).getOrElse { e ->
                     if (e is CancellationException) throw e
-                    addMessage(ChatRole.SYSTEM, str(R.string.msg_llm_error, e.message ?: e.javaClass.simpleName))
+                    val detail = e.message ?: e.javaClass.simpleName
+                    if (LlmFailoverPolicy.isRateLimited(e)) {
+                        addMessage(ChatRole.SYSTEM, str(R.string.msg_llm_rate_limited, detail))
+                    } else {
+                        addMessage(ChatRole.SYSTEM, str(R.string.msg_llm_error, detail))
+                    }
                     break
+                }
+                if (response.servedBy != null) {
+                    _ui.update { it.copy(servedBy = response.servedBy) }
+                    if (response.failedOverFrom.isNotEmpty()) {
+                        addMessage(
+                            ChatRole.SYSTEM,
+                            str(
+                                R.string.msg_failover_used,
+                                response.servedBy,
+                                response.failedOverFrom.joinToString(", "),
+                            ),
+                        )
+                    }
                 }
                 usedTotal += response.totalTokens
                 quota.consume(response.totalTokens)
@@ -459,6 +644,15 @@ class AgentViewModel(app: Application) : AndroidViewModel(app) {
         showNotice(str(R.string.settings_saved))
     }
 
+    /** Saves the optional backup API keys used for automatic failover. */
+    fun saveFallbacks(groqKey: String, groqModel: String, openRouterKey: String, openRouterModel: String) {
+        settings.saveFallbacks(
+            ProviderSettings(kind = ProviderKind.GROQ, apiKey = groqKey, model = groqModel, baseUrl = ""),
+            ProviderSettings(kind = ProviderKind.OPENROUTER, apiKey = openRouterKey, model = openRouterModel, baseUrl = ""),
+        )
+        showNotice(str(R.string.settings_saved))
+    }
+
     fun setTtsEnabled(enabled: Boolean) {
         settings.ttsEnabled = enabled
     }
@@ -468,7 +662,7 @@ class AgentViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun testConnection(provider: ProviderSettings) {
-        val llm = LlmProviderFactory.create(provider)
+        val llm = LlmProviderFactory.createChain(provider, settings.fallbacks())
         if (llm == null) {
             _testResult.value = str(R.string.settings_test_fail, str(R.string.msg_no_provider))
             return
@@ -482,7 +676,10 @@ class AgentViewModel(app: Application) : AndroidViewModel(app) {
             )
             val elapsed = (System.currentTimeMillis() - start).toInt()
             _testResult.value = result.fold(
-                onSuccess = { str(R.string.settings_test_ok, elapsed, it.text.take(60)) },
+                onSuccess = { res ->
+                    val suffix = res.servedBy?.let { " [$it]" } ?: ""
+                    str(R.string.settings_test_ok, elapsed, res.text.take(60) + suffix)
+                },
                 onFailure = { str(R.string.settings_test_fail, it.message ?: "error") },
             )
         }
@@ -701,5 +898,6 @@ class AgentViewModel(app: Application) : AndroidViewModel(app) {
     private companion object {
         const val MAX_STEPS = 10
         const val ACTION_PAUSE_MS = 500L
+        const val MAX_MESSAGES = 200
     }
 }

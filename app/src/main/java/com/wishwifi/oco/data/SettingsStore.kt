@@ -29,6 +29,31 @@ class SettingsStore(context: Context) {
             .apply()
     }
 
+    /** Backup free API keys used when the main provider is rate-limited / errors (see LlmFallback). */
+    fun fallbacks(): List<ProviderSettings> = listOf(
+        ProviderSettings(
+            kind = ProviderKind.GROQ,
+            apiKey = prefs.getString(KEY_FB_GROQ_KEY, "") ?: "",
+            model = prefs.getString(KEY_FB_GROQ_MODEL, "") ?: "",
+            baseUrl = "",
+        ),
+        ProviderSettings(
+            kind = ProviderKind.OPENROUTER,
+            apiKey = prefs.getString(KEY_FB_OPENROUTER_KEY, "") ?: "",
+            model = prefs.getString(KEY_FB_OPENROUTER_MODEL, "") ?: "",
+            baseUrl = "",
+        ),
+    )
+
+    fun saveFallbacks(groq: ProviderSettings, openRouter: ProviderSettings) {
+        prefs.edit()
+            .putString(KEY_FB_GROQ_KEY, groq.apiKey.trim())
+            .putString(KEY_FB_GROQ_MODEL, groq.model.trim())
+            .putString(KEY_FB_OPENROUTER_KEY, openRouter.apiKey.trim())
+            .putString(KEY_FB_OPENROUTER_MODEL, openRouter.model.trim())
+            .apply()
+    }
+
     /** "Also ask before messages and setting changes" (MONEY/SECURITY/DELETE always ask regardless). */
     var confirmSensitive: Boolean
         get() = prefs.getBoolean(KEY_CONFIRM_ALL, true)
@@ -63,5 +88,9 @@ class SettingsStore(context: Context) {
         const val KEY_CODING_URL = "coding_server_url"
         const val KEY_CODING_TOKEN = "coding_token"
         const val KEY_CODING_MODE = "coding_mode"
+        const val KEY_FB_GROQ_KEY = "fallback_groq_key"
+        const val KEY_FB_GROQ_MODEL = "fallback_groq_model"
+        const val KEY_FB_OPENROUTER_KEY = "fallback_openrouter_key"
+        const val KEY_FB_OPENROUTER_MODEL = "fallback_openrouter_model"
     }
 }

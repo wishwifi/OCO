@@ -60,6 +60,24 @@ android {
         buildConfigField("boolean", "ADMOB_USING_TEST_IDS", "$usingTestAds")
     }
 
+    // "play": the build submitted to Google Play. It never declares the accessibility service, so it
+    // cannot be classified under Play's accessibility-automation policy. Everything else (voice,
+    // memory, prompts, PC coding bridge via OpenCode, ads) stays.
+    // "full": the complete screen-agent build (reads the screen, taps/types/scrolls). Distributed
+    // outside Play only (GitHub Releases / direct APK), same as upstream OpenPhoneUse.
+    // See docs/PLAY_STORE_CHECKLIST.md.
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("play") {
+            dimension = "distribution"
+            buildConfigField("boolean", "ACCESSIBILITY_AUTOMATION_ENABLED", "false")
+        }
+        create("full") {
+            dimension = "distribution"
+            buildConfigField("boolean", "ACCESSIBILITY_AUTOMATION_ENABLED", "true")
+        }
+    }
+
     buildTypes {
         debug {
             isMinifyEnabled = false

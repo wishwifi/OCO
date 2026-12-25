@@ -22,6 +22,10 @@ fixed from your phone.
 | Feature | Where |
 | --- | --- |
 | 🤖 **Phone agent loop** — screen → LLM plan (JSON) → safety gate → accessibility action, up to 10 steps, Stop any time | `ui/AgentViewModel.kt`, `agent/AgentPrompt.kt`, `core/PlanParser.kt`, `service/OcoAccessibilityService.kt` |
+| ⚡ **Quick actions via official Android intents** (`play` + `full`) — open app, alarm, timer, dialer pre-fill (`ACTION_DIAL` only, never `ACTION_CALL`), SMS e-mail draft (`ACTION_SENDTO`), map search (`geo:0,0?q=`), calendar draft (`ACTION_INSERT`); no LLM call, no accessibility | `core/quick/QuickIntent.kt`, `core/quick/QuickIntentParser.kt`, `quick/QuickIntentExecutor.kt` |
+| 🔁 **Free API auto-failover** — primary key → backup Groq / OpenRouter key on HTTP 429, 5xx or timeout; the model that answered is shown under the chat (`답변 모델` / `Answered by`) | `llm/LlmFallback.kt`, Settings → *Backup API keys* |
+| 💬 **Persistent chat history** — `files/chats/conversation.json` + per-day / archive JSON on the device, restored on app restart, **New chat** / **Delete chat history** buttons, secrets masked before writing | `data/ConversationStore.kt`, `core/ConversationFormat.kt` |
+| 🏛️ **Local-government AI search hand-off** — official site button + copy-question button for 광명·수원·용인·성남·아산·구리 (official pages only; no scraping, no API bypass) | `core/LocalGovHandoff.kt` |
 | 📊 **Daily token quota** — 20,000 tokens free per day, resets at **local midnight (device time zone)**, live HUD | `core/QuotaCore.kt`, `data/DailyQuotaManager.kt`, quota bar in `ui/OcoRoot.kt` |
 | 🎁 **Rewarded ad top-up** — opt-in dialog, +10,000 tokens per completed ad, max 5/day, 60 s cooldown, granted only from AdMob's earned-reward callback | `ads/RewardedAdManager.kt`, `ui/Dialogs.kt` (`RewardOptInDialog`) |
 | 📢 **Top banner ad** — anchored adaptive banner (≈54 dp) right under the status bar | `ads/BannerAd.kt` (`AdBannerTopBar`) |
@@ -33,6 +37,18 @@ fixed from your phone.
 | 🔌 **Multi-LLM adapter** — Gemini, Groq, OpenRouter, OpenAI-compatible, on-device stub (LiteRT-LM / Gemma extension point) | `llm/*.kt` |
 | 💻 **Coding (PC) tab** — OpenCode bridge on LAN/Tailscale, Plan (read-only) vs Build (approval required), Kiro-style specs, Undo (`/undo`) | `core/coding/*.kt`, `ui/CodingScreen.kt`, [docs/PC_CODING_BRIDGE.md](docs/PC_CODING_BRIDGE.md) |
 | 🌍 **Consent (GDPR/EEA)** — Google UMP consent flow before any ad is requested | `ads/ConsentManager.kt` |
+
+### Play (`play`) vs full (`full`) flavor
+
+- **`play`** — the build for Google Play. Its merged manifest has **no** `OcoAccessibilityService`
+  (no screen reading / tapping / typing). Voice input, local memory, prompts, ads, the PC coding
+  bridge (OpenCode), **quick actions** (official intents), **backup-key failover**, **persistent chat
+  history** and the **local-government AI search hand-off** all work. Any other command gets a short,
+  factual explanation of what works instead (`msg_automation_unavailable_play` — no external APK link).
+- **`full`** — adds the accessibility screen agent on top of everything above. Distributed outside Play only.
+
+After `assemblePlayRelease` / `assembleFullRelease`, the merged manifest of `playRelease` contains
+`0` occurrences of `OcoAccessibilityService` and `fullRelease` contains `1`.
 
 ### How the agent flow works
 
@@ -62,8 +78,10 @@ Requirements: JDK 17, Android SDK with platform 36 + build-tools 35.0.0 (Android
 newer works out of the box).
 
 ```bash
-./gradlew testDebugUnitTest      # 62 JVM unit tests (quota, safety, parser, payloads, screen summary, coding bridge)
-./gradlew assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
+./gradlew testPlayDebugUnitTest testFullDebugUnitTest   # 94 JVM unit tests per flavor (quota, safety, parser, payloads, screen summary, coding bridge, quick intents, failover, chat log, local-gov hand-off)
+./gradlew assemblePlayDebug           # app/build/outputs/apk/play/debug/app-play-debug.apk
+./gradlew assemblePlayRelease         # app/build/outputs/apk/play/release/app-play-release-unsigned.apk
+./gradlew assembleFullRelease         # app/build/outputs/apk/full/release/app-full-release-unsigned.apk (outside Play only)
 ./gradlew assembleRelease        # unsigned release APK/AAB-ready build
 ```
 
@@ -156,17 +174,23 @@ app/src/main/java/com/wishwifi/oco/
 │   ├── PlanParser.kt            Strict-JSON plan parser (tolerant of fences/prose)
 │   ├── ScreenCore.kt            ScreenNode + ScreenSummary (numbered screen text)
 │   ├── MemoryFormat.kt          MEMORY.md / daily note formatting
+│   ├── ConversationFormat.kt    Chat-log JSON encode/decode, rolling window, secret masking
+│   ├── LocalGovHandoff.kt       Official city AI-search links + question copy (no API bypass)
+│   ├── quick/
+│   │   ├── QuickIntent.kt       Official-intent quick actions + AppCatalog (packages)
+│   │   └── QuickIntentParser.kt Korean/English command → QuickIntent (alarm, timer, maps…)
 │   └── coding/
 │       ├── OpenCodeBridge.kt    OpenCode HTTP client (sessions, message, revert, abort)
 │       └── KiroSpecTemplates.kt requirements/bugfix → design → tasks templates + hooks
-├── data/                        DailyQuotaManager, SettingsStore, MemoryStore, PromptLibrary
-├── llm/                         LlmProvider interface, payloads, HTTP providers, LocalModelProvider
+├── data/                        DailyQuotaManager, SettingsStore, MemoryStore, PromptLibrary, ConversationStore
+├── llm/                         LlmProvider interface, payloads, HTTP providers, LlmFallback (auto-failover), LocalModelProvider
+├── quick/QuickIntentExecutor.kt Official Android intent executor (play + full)
 ├── service/                     OcoAccessibilityService, AccessibilityUtil
 ├── ui/                          AgentViewModel, OcoRoot, Dialogs, Memory/Prompts/Coding/Settings screens
 └── voice/                       SpeechInput (STT), TtsEngine (TTS)
 app/src/main/res/values/         English strings (default)
 app/src/main/res/values-ko/      Korean strings
-app/src/test/java/…              62 JVM unit tests
+app/src/test/java/…              94 JVM unit tests
 docs/                            privacy-policy.html · PLAY_STORE_CHECKLIST.md · PC_CODING_BRIDGE.md
 ```
 

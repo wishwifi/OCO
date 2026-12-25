@@ -29,6 +29,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,6 +49,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wishwifi.oco.R
 import com.wishwifi.oco.ads.AdBannerPlaceholder
 import com.wishwifi.oco.ads.AdBannerTopBar
+import com.wishwifi.oco.core.LocalGovMatch
 import com.wishwifi.oco.core.QuotaCore
 import com.wishwifi.oco.core.QuotaPolicy
 import com.wishwifi.oco.core.QuotaState
@@ -352,6 +354,7 @@ private fun AgentScreen(
     val context = LocalContext.current
     var input by remember { mutableStateOf("") }
     var showDisclosure by remember { mutableStateOf(false) }
+    var showClearDialog by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val voiceListening by vm.voiceListening.collectAsStateWithLifecycle()
     val voiceResult by vm.voiceResult.collectAsStateWithLifecycle()
@@ -377,7 +380,38 @@ private fun AgentScreen(
             .fillMaxSize()
             .padding(horizontal = 12.dp),
     ) {
-        if (!accessibilityOn) AccessibilityCard(onEnableClick = { showDisclosure = true })
+        // "play" flavor ships without the accessibility service (see app/src/play/AndroidManifest.xml
+        // and docs/PLAY_STORE_CHECKLIST.md), so there is nothing to enable here — the card would
+        // otherwise promise a feature this build can't deliver.
+        if (!accessibilityOn && com.wishwifi.oco.BuildConfig.ACCESSIBILITY_AUTOMATION_ENABLED) {
+            AccessibilityCard(onEnableClick = { showDisclosure = true })
+        }
+
+        // Persistent on-device chat history: start a new conversation or delete everything saved.
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(
+                onClick = { vm.newConversation() },
+                enabled = !ui.running && ui.messages.size > 1,
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+            ) {
+                Text(stringResource(R.string.chat_new), style = MaterialTheme.typography.labelMedium)
+            }
+            TextButton(
+                onClick = { showClearDialog = true },
+                enabled = !ui.running && ui.messages.size > 1,
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+            ) {
+                Text(
+                    stringResource(R.string.chat_clear),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
 
         LazyColumn(
             state = listState,
@@ -395,6 +429,26 @@ private fun AgentScreen(
                 text = ui.status,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
+            )
+        }
+
+        // Small label: which provider/model answered the last AI request (after any failover).
+        ui.servedBy?.let { model ->
+            Text(
+                text = stringResource(R.string.served_by_label, model),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        // Local-government AI search hand-off: open the official site + copy the question.
+        ui.handoff?.let { match ->
+            HandoffCard(
+                match = match,
+                onOpenSite = { vm.openHandoffSite(match.entry.aiSearchUrl) },
+                onOpenHomepage = { vm.openHandoffSite(match.entry.homepageUrl) },
+                onCopyQuestion = vm::copyHandoffQuestion,
+                onDismiss = vm::dismissHandoff,
             )
         }
 
@@ -442,5 +496,93 @@ private fun AgentScreen(
             },
             onDecline = { showDisclosure = false },
         )
+    }
+
+    if (showClearDialog) {
+        ClearConversationDialog(
+            onConfirm = {
+                showClearDialog = false
+                vm.clearConversation()
+            },
+            onDismiss = { showClearDialog = false },
+        )
+    }
+}
+
+/**
+ * Card shown when the user asks about a supported city: opens the city's official site and copies
+ * the question to the clipboard. OCO never calls or scrapes the city's internal API.
+ */
+@Composable
+private fun HandoffCard(
+    match: LocalGovMatch,
+    onOpenSite: () -> Unit,
+    onOpenHomepage: () -> Unit,
+    onCopyQuestion: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Column(Modifier.padding(12.dp)) {
+            Text(
+                text = match.entry.city + " · " + match.entry.aiServiceName,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = match.entry.note,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.gov_question_label, match.question),
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Button(
+                    onClick = onOpenSite,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                ) {
+                    Text(stringResource(R.string.gov_open_site), style = MaterialTheme.typography.labelMedium)
+                }
+                OutlinedButton(
+                    onClick = onCopyQuestion,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                ) {
+                    Text(stringResource(R.string.gov_copy_question), style = MaterialTheme.typography.labelMedium)
+                }
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                if (match.entry.homepageUrl != match.entry.aiSearchUrl) {
+                    TextButton(
+                        onClick = onOpenHomepage,
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
+                    ) {
+                        Text(stringResource(R.string.gov_open_homepage), style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+                TextButton(
+                    onClick = onDismiss,
+                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
+                ) {
+                    Text(stringResource(R.string.gov_dismiss), style = MaterialTheme.typography.labelSmall)
+                }
+            }
+            Text(
+                text = stringResource(R.string.gov_disclaimer),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
