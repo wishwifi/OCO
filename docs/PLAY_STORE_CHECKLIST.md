@@ -82,26 +82,32 @@ consecutive days** before they can apply for production access.
 
 ## 5. Policy declarations in Play Console
 
-### 5.1 AccessibilityService declaration
+### 5.1 AccessibilityService — submit the `play` flavor, not `full`
 
-Google requires a declaration + justification for non-accessibility-tool uses of the
-`AccessibilityService` API (or the app is rejected).
+Since January 2026, Google Play prohibits apps from using the Accessibility API to let an
+AI "autonomously initiate, plan, and execute actions," except for verified accessibility
+tools — OCO's screen-agent loop (read screen → LLM plan → tap/type/scroll) matches this
+banned pattern exactly. **Do not try to pass review by declaring OCO as an accessibility
+tool for users with disabilities** — that is a misrepresentation if the real purpose is
+general automation, and it risks account suspension, not just a single rejection.
 
-- [ ] Play Console → *App content → Accessibility API*:
-  - Explain OCO is an **AI assistant / automation tool** that performs user-initiated tasks
-    (taps, typing, scrolling) and reads screen content **only while a task runs**.
-  - Features: “phone automation by voice/chat command”; “reading the current screen to execute
-    the user’s request”.
-  - Link the **video** (private/unlisted YouTube, ~1–2 minutes) showing:
-    1. The in-app **AccessibilityDisclosureDialog** explaining what is read/performed.
-    2. The user tapping *Agree & open settings* → system accessibility settings → enabling OCO.
-    3. The user asking OCO to do something (e.g. “Turn on Wi-Fi”) and the screen being operated.
-    4. A confirmation dialog before a risky step and the **■ Stop** button.
-    5. The service being switched off in system settings.
-  - Mention that the disclosure is also shown before the system settings screen opens and that
-    password fields are never filled.
-- [ ] Keep `android:description="@string/accessibility_description"` and the disclosure dialog text
-      in both `values/strings.xml` and `values-ko/strings.xml` (already in the repo).
+Instead, this repo ships two Gradle product flavors (`app/build.gradle.kts`,
+`app/src/play/AndroidManifest.xml`):
+
+- [ ] Build and submit **`playRelease`** to Google Play. It does not declare
+      `OcoAccessibilityService` at all (removed via manifest merge), so there is nothing to
+      declare under *App content → Accessibility API* and no automation-policy risk. Voice
+      input, memory, the prompt library, ads and the PC coding bridge (OpenCode) all work in
+      this build; only screen reading/tapping/typing/scrolling is absent, and the app tells
+      the user so (`msg_automation_unavailable_play`).
+- [ ] Build **`fullRelease`** for the complete screen-agent (same as OpenPhoneUse's
+      approach) and distribute it **outside Play only** — GitHub Releases / direct APK
+      download, linked from the README. Do not upload `full` to Play.
+- [ ] If you ever want the full agent on Play, that requires going through Google's formal
+      verified-accessibility-tool application for an app whose **core, primary purpose** is
+      serving users who can't otherwise operate their device — not as a justification
+      written after the fact for a general-purpose automation app. Treat this as a separate,
+      optional, long-term track, not a launch blocker.
 
 ### 5.2 Ads & rewards policy
 

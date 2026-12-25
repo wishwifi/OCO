@@ -81,6 +81,7 @@
     <string name="msg_cancelled">Cancelled by you.</string>
     <string name="msg_password_handoff">🔒 Please enter the password yourself. OCO never types passwords for you.</string>
     <string name="msg_accessibility_off">Accessibility service is off. Turn it on so OCO can see and act on the screen.</string>
+    <string name="msg_automation_unavailable_play">This Play version of OCO doesn\'t read or control the screen — that part isn\'t included here. Voice, memory and the PC coding bridge still work. See the OCO GitHub page for the full agent build.</string>
     <string name="msg_no_screen">There’s nothing readable on the current screen.</string>
     <string name="msg_task_started">Task: %1$s</string>
     <string name="msg_action_done">▸ %1$s — %2$s</string>

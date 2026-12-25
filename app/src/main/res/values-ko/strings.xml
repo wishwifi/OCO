@@ -81,6 +81,7 @@
     <string name="msg_cancelled">사용자가 취소했어요.</string>
     <string name="msg_password_handoff">🔒 비밀번호는 직접 입력해 주세요. OCO는 비밀번호를 대신 입력하지 않아요.</string>
     <string name="msg_accessibility_off">접근성 서비스가 꺼져 있어요. OCO가 화면을 보고 동작하려면 켜 주세요.</string>
+    <string name="msg_automation_unavailable_play">이 플레이 스토어 버전의 OCO는 화면을 읽거나 조작하는 기능이 빠져 있어요. 음성, 기억, PC 코딩 연동은 그대로 써 보세요. 화면 자동 조작 기능은 OCO GitHub 페이지의 전체 버전(APK)에서 쓸 수 있어요.</string>
     <string name="msg_no_screen">지금 화면에서 읽을 수 있는 요소가 없어요.</string>
     <string name="msg_task_started">작업: %1$s</string>
     <string name="msg_action_done">▸ %1$s — %2$s</string>

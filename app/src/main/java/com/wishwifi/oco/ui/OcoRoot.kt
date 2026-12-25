@@ -377,7 +377,12 @@ private fun AgentScreen(
             .fillMaxSize()
             .padding(horizontal = 12.dp),
     ) {
-        if (!accessibilityOn) AccessibilityCard(onEnableClick = { showDisclosure = true })
+        // "play" flavor ships without the accessibility service (see app/src/play/AndroidManifest.xml
+        // and docs/PLAY_STORE_CHECKLIST.md), so there is nothing to enable here — the card would
+        // otherwise promise a feature this build can't deliver.
+        if (!accessibilityOn && com.wishwifi.oco.BuildConfig.ACCESSIBILITY_AUTOMATION_ENABLED) {
+            AccessibilityCard(onEnableClick = { showDisclosure = true })
+        }
 
         LazyColumn(
             state = listState,

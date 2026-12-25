@@ -6,6 +6,7 @@ import android.content.Intent
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.wishwifi.oco.BuildConfig
 import com.wishwifi.oco.MainActivity
 import com.wishwifi.oco.R
 import com.wishwifi.oco.ads.ConsentManager
@@ -230,6 +231,12 @@ class AgentViewModel(app: Application) : AndroidViewModel(app) {
         val provider = LlmProviderFactory.create(settings.provider())
         if (provider == null) {
             addMessage(ChatRole.SYSTEM, str(R.string.msg_no_provider))
+            return
+        }
+        if (!BuildConfig.ACCESSIBILITY_AUTOMATION_ENABLED) {
+            // "play" flavor: the accessibility service is not declared in this build (see
+            // app/src/play/AndroidManifest.xml). Say so clearly instead of silently doing nothing.
+            addMessage(ChatRole.SYSTEM, str(R.string.msg_automation_unavailable_play))
             return
         }
         runJob = viewModelScope.launch { runAgent(command, provider) }
